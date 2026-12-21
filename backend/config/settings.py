@@ -123,7 +123,6 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-+
 # Frontend (React) manzillariga ruxsat
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
