@@ -1,0 +1,32 @@
+:root { --ink:#17233b; --bg:#e8edf3; --surface:#fff; --accent:#2449d8; --mark:#f2b705; --bad:#b3261e; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 "Trebuchet MS", "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+a { color:var(--accent); }
+input, textarea, button { font:inherit; border-radius:4px; }
+input, textarea { width:100%; padding:8px; border:1px solid #b8c2d1; background:var(--surface); }
+button { padding:8px 14px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+button:disabled { opacity:.5; }
+:focus-visible { outline:3px solid var(--mark); }
+label { display:block; margin-bottom:12px; }
+header { display:flex; gap:16px; align-items:center; padding:12px 20px; background:var(--ink); color:#fff; }
+header a { color:#fff; } header span { margin-left:auto; }
+main { max-width:900px; margin:auto; padding:20px; }
+.auth { max-width:340px; margin:10vh auto; padding:28px; background:var(--surface); border-top:6px solid var(--mark); }
+.auth button { width:100%; margin-bottom:12px; }
+.add { display:flex; gap:6px; margin:10px 0; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+.board { display:block; min-height:96px; padding:14px; background:var(--surface); border-top:6px solid var(--accent); color:var(--ink); text-decoration:none; font-weight:bold; }
+.columns { display:flex; gap:14px; align-items:flex-start; overflow-x:auto; padding:20px; min-height:calc(100vh - 56px); }
+.column { flex:0 0 280px; padding:10px; background:#d7dee8; border-radius:6px; }
+.column h2 { display:flex; gap:8px; margin:0 0 8px; font-size:16px; }
+.column h2 small { color:#526079; } .column h2 .x { margin-left:auto; }
+.list { min-height:40px; } .list.over { background:#c5d0f2; }
+.card { display:grid; grid-template-columns:1fr auto; gap:4px; margin-bottom:8px; padding:10px; background:var(--surface); border-left:4px solid var(--mark); border-radius:4px; overflow-wrap:anywhere; }
+.card time { font-size:13px; color:#526079; }
+.x { padding:0 6px; background:none; color:#526079; }
+.error { color:var(--bad); white-space:pre-line; } .bar { margin:0; padding:8px 20px; background:#fbe9e7; }
+.note { padding:20px; }
+.overlay { position:fixed; inset:0; display:grid; place-items:center; padding:16px; background:#17233b99; }
+.modal { width:100%; max-width:480px; max-height:90vh; overflow:auto; padding:20px; background:var(--surface); border-radius:8px; }
+.plain { background:#e8edf3; color:var(--ink); }
+.comments { margin-top:20px; border-top:1px solid #d7dee8; }
