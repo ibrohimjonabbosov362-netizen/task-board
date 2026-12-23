@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AuthLayout from '../components/AuthLayout'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../api/client'
 import { getErrorMessage } from '../api/errors'
@@ -17,7 +18,7 @@ export default function Register() {
   }
 
   return (
-    <form className="auth" onSubmit={submit}>
+    <AuthLayout><form className="auth" onSubmit={submit}>
       <h1>Ro‘yxatdan o‘tish</h1>
       <label>Login<input name="username" value={form.username} onChange={set} required /></label>
       <label>Email<input name="email" type="email" value={form.email} onChange={set} required /></label>
@@ -25,6 +26,6 @@ export default function Register() {
       {error && <p className="error">{error}</p>}
       <button>Ro‘yxatdan o‘tish</button>
       <Link to="/login">Kirish sahifasi</Link>
-    </form>
+    </form></AuthLayout>
   )
 }
