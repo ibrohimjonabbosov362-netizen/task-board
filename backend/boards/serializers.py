@@ -37,3 +37,19 @@ class BoardDetailSerializer(BoardSerializer):
 
     class Meta(BoardSerializer.Meta):
         fields = BoardSerializer.Meta.fields + ["members", "columns"]
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.CharField(source="author.username", read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ["id", "task", "author", "text", "created_at"]
+        read_only_fields = ["id", "created_at"]
+
+
+class MoveSerializer(serializers.Serializer):
+    column = serializers.IntegerField()
+    position = serializers.IntegerField(min_value=0)
+
+
+class AddMemberSerializer(serializers.Serializer):
+    username = serializers.CharField()
