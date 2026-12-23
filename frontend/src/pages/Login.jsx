@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AuthLayout from '../components/AuthLayout'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getErrorMessage } from '../api/errors'
@@ -20,13 +21,13 @@ export default function Login() {
   }
 
   return (
-    <form className="auth" onSubmit={submit}>
+    <AuthLayout><form className="auth" onSubmit={submit}>
       <h1>Task Board</h1>
       <label>Login<input name="username" value={form.username} onChange={set} required /></label>
       <label>Parol<input name="password" type="password" value={form.password} onChange={set} required /></label>
       {error && <p className="error">{error}</p>}
       <button disabled={busy}>Kirish</button>
       <Link to="/register">Ro‘yxatdan o‘ting</Link>
-    </form>
+    </form></AuthLayout>
   )
 }
