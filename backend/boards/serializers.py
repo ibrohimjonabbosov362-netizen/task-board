@@ -8,3 +8,9 @@ class TaskSerializer(serializers.ModelSerializer):
             "assignee", "due_date", "position", "created_at",
         ]
         read_only_fields = ["id", "position", "created_at"]
+
+class ColumnSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Column
+        fields = ["id", "board", "title", "position"]
+        read_only_fields = ["id", "position"]
