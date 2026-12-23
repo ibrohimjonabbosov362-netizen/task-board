@@ -1,5 +1,8 @@
 from rest_framework import serializers
 from .models import Board, Column, Task, Comment
+from .utils import accessible_boards
+
+
 class TaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = Task
@@ -8,6 +11,14 @@ class TaskSerializer(serializers.ModelSerializer):
             "assignee", "due_date", "position", "created_at",
         ]
         read_only_fields = ["id", "position", "created_at"]
+
+    def validate_column(self, column):
+        user = self.context["request"].user
+        if not accessible_boards(user).filter(pk=column.board_id).exists():
+            raise serializers.ValidationError("Bu ustun sizga tegishli emas.")
+        return column
+
+
 
 class ColumnSerializer(serializers.ModelSerializer):
     class Meta:
