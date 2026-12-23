@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Max
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
@@ -27,6 +28,9 @@ User = get_user_model()
 
 class BoardViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Board.objects.none()
+
         return accessible_boards(self.request.user)
 
     def get_serializer_class(self):
@@ -67,11 +71,17 @@ class ColumnViewSet(viewsets.ModelViewSet):
     serializer_class = ColumnSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Column.objects.none()
+
         return Column.objects.filter(board__in=accessible_boards(self.request.user))
 
     def perform_create(self, serializer):
         board = serializer.validated_data["board"]
-        position = Column.objects.filter(board=board).count()
+        last_position = Column.objects.filter(board=board).aggregate(
+            max_position=Max("position")
+        )["max_position"]
+        position = 0 if last_position is None else last_position + 1
         serializer.save(position=position)
 
 
@@ -87,11 +97,17 @@ class TaskViewSet(viewsets.ModelViewSet):
     search_fields = ["title", "description"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Task.objects.none()
+
         return Task.objects.filter(column__board__in=accessible_boards(self.request.user))
 
     def perform_create(self, serializer):
         column = serializer.validated_data["column"]
-        position = Task.objects.filter(column=column).count()
+        last_position = Task.objects.filter(column=column).aggregate(
+            max_position=Max("position")
+        )["max_position"]
+        position = 0 if last_position is None else last_position + 1
         serializer.save(position=position)
 
     @extend_schema(request=MoveSerializer, responses=TaskSerializer)
@@ -110,6 +126,14 @@ class TaskViewSet(viewsets.ModelViewSet):
             )
         except Column.DoesNotExist:
             raise ValidationError({"column": "Bunday ustun topilmadi yoki sizga tegishli emas."})
+
+        if task.assignee_id:
+            if not new_column.board.members.filter(
+                pk=task.assignee_id
+            ).exists():
+                raise ValidationError({
+                    "assignee": "Foydalanuvchi yangi doska a'zosi emas."
+                })
 
         old_column = task.column
 
@@ -139,11 +163,15 @@ class TaskViewSet(viewsets.ModelViewSet):
 
 
 class CommentViewSet(viewsets.ModelViewSet):
+    http_method_names = ["get", "post", "delete", "head", "options"]
     serializer_class = CommentSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["task"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Comment.objects.none()
+
         return Comment.objects.filter(task__column__board__in=accessible_boards(self.request.user))
 
     def perform_create(self, serializer):

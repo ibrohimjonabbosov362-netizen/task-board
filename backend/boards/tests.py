@@ -80,3 +80,141 @@ class TaskAndCommentTests(APITestCase):
         self.client.force_authenticate(self.bob)
         res = self.client.delete(reverse("comment-detail", args=[comment.id]))
         self.assertEqual(res.status_code, 403)
+
+    def test_outsider_cannot_create_column(self):
+        self.client.force_authenticate(self.bob)
+        res = self.client.post(
+            reverse("column-list"),
+            {"board": self.board.id, "title": "Begona"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)
+
+    def test_outsider_cannot_create_comment(self):
+        task = Task.objects.create(
+            column=self.columns[0], title="Test"
+        )
+        self.client.force_authenticate(self.bob)
+        res = self.client.post(
+            reverse("comment-list"),
+            {"task": task.id, "text": "Begona komment"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)
+
+    def test_cannot_assign_outsider(self):
+        self.client.force_authenticate(self.alice)
+        res = self.client.post(
+            reverse("task-list"),
+            {
+                "column": self.columns[0].id,
+                "title": "Test",
+                "assignee": self.bob.id,
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)
+
+    def test_comment_update_disabled(self):
+        self.board.members.add(self.bob)
+        task = Task.objects.create(
+            column=self.columns[0], title="Test"
+        )
+        comment = Comment.objects.create(
+            task=task, author=self.alice, text="Salom"
+        )
+        self.client.force_authenticate(self.bob)
+        res = self.client.patch(
+            reverse("comment-detail", args=[comment.id]),
+            {"text": "Ozgartirildi"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 405)
+
+    def test_task_position_after_delete(self):
+        self.client.force_authenticate(self.alice)
+        column = self.columns[0]
+
+        Task.objects.create(
+            column=column, title="A", position=0
+        )
+        middle = Task.objects.create(
+            column=column, title="B", position=1
+        )
+        Task.objects.create(
+            column=column, title="C", position=2
+        )
+        middle.delete()
+
+        res = self.client.post(
+            reverse("task-list"),
+            {"column": column.id, "title": "D"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.data["position"], 3)
+
+    def test_move_to_foreign_column_denied(self):
+        from boards.models import Board, Column
+
+        self.client.force_authenticate(self.alice)
+
+        foreign_board = Board.objects.create(
+            title="Begona doska", owner=self.bob
+        )
+        foreign_column = Column.objects.create(
+            board=foreign_board, title="Begona"
+        )
+        task = Task.objects.create(
+            column=self.columns[0], title="Test"
+        )
+
+        res = self.client.post(
+            reverse("task-move", args=[task.id]),
+            {"column": foreign_column.id, "position": 0},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)
+        task.refresh_from_db()
+        self.assertEqual(task.column_id, self.columns[0].id)
+
+    def test_move_with_invalid_assignee(self):
+        from boards.models import Board, Column
+
+        self.client.force_authenticate(self.alice)
+        self.board.members.add(self.bob)
+
+        second_board = Board.objects.create(
+            title="Ikkinchi doska",
+            owner=self.alice
+        )
+        second_board.members.add(self.alice)
+
+        second_column = Column.objects.create(
+            board=second_board,
+            title="Yangi ustun"
+        )
+
+        task = Task.objects.create(
+            column=self.columns[0],
+            title="Test",
+            assignee=self.bob
+        )
+
+        res = self.client.post(
+            reverse("task-move", args=[task.id]),
+            {
+                "column": second_column.id,
+                "position": 0
+            },
+            format="json"
+        )
+
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("assignee", res.data)
+
+        task.refresh_from_db()
+        self.assertEqual(
+            task.column_id,
+            self.columns[0].id
+        )
