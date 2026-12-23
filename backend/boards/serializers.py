@@ -25,6 +25,13 @@ class ColumnSerializer(serializers.ModelSerializer):
         model = Column
         fields = ["id", "board", "title", "position"]
         read_only_fields = ["id", "position"]
+
+    def validate_board(self, board):
+        user = self.context["request"].user
+        if not accessible_boards(user).filter(pk=board.pk).exists():
+            raise serializers.ValidationError("Bu doska sizga tegishli emas.")
+        return board
+
 class BoardSerializer(serializers.ModelSerializer):
     owner = serializers.CharField(source="owner.username", read_only=True)
 
